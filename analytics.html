@@ -1,0 +1,37 @@
+{% extends "station/base.html" %}
+{% block title %}Analytics · FuelLedger{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>Sales &amp; stock analytics</h1><p class="muted">{{ start|date:"j M" }} – {{ today|date:"j M Y" }}</p></div>
+<a class="button" href="{% url 'station:record_sale' %}">Record sale</a></div>
+<div class="metrics">
+<section class="panel"><h2>7-day revenue</h2><strong>PKR {{ totals.revenue|floatformat:"2g" }}</strong></section>
+<section class="panel"><h2>7-day transactions</h2><strong>{{ transactions }}</strong></section>
+<section class="panel"><h2>7-day litres sold</h2><strong>{{ totals.litres|floatformat:"2g" }} L</strong></section>
+</div>
+<div class="analytics-grid">
+<section class="panel"><h2>Daily revenue</h2>
+{% for row in bars %}
+<div class="chart-row">
+  <span>{{ row.day|date:"D j" }}</span>
+  <div class="chart-track" aria-hidden="true"><span style="width:{{ row.width }}%"></span></div>
+  <span>PKR {{ row.revenue|floatformat:"2g" }}</span>
+</div>
+{% endfor %}
+</section>
+<section class="panel"><h2>Sales by fuel</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Fuel</th><th scope="col">Litres sold</th><th scope="col">Revenue (PKR)</th></tr></thead><tbody>
+{% for row in fuel_sales %}
+<tr><td>{{ row.fuel__name }}</td><td>{{ row.litres|floatformat:"2g" }}</td><td>{{ row.revenue|floatformat:"2g" }}</td></tr>
+{% empty %}<tr><td colspan="3">No sales in this period.</td></tr>{% endfor %}
+</tbody></table></div></section>
+</div>
+<section class="panel">
+<div class="heading"><h2>Current stock</h2><a href="{% url 'station:inventory' %}">Open inventory</a></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Fuel</th><th scope="col">Available (L)</th><th scope="col">Low-stock threshold (L)</th><th scope="col">Status</th></tr></thead><tbody>
+{% for fuel in fuels %}
+<tr><td>{{ fuel.name }}</td><td>{{ fuel.stock|floatformat:"2g" }}</td><td>{{ fuel.reorder_level|floatformat:"2g" }}</td>
+<td>{% if fuel.is_low %}<span class="badge low">Low stock</span>{% else %}<span class="badge">In stock</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">No fuels in inventory.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+{% endblock %}
